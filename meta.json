@@ -1,6 +1,7 @@
 {
- "v": "5edb5a0a",
+ "v": "1be7e858",
  "salt": "P2BV7/zklz+ZZQJ9D5OH1g==",
  "iterations": 600000,
- "manifest": "manifest.bin"
+ "manifest": "manifest.bin",
+ "kc": "41daac86ae5f43e6"
 }

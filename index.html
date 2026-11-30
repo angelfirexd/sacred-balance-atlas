@@ -77,7 +77,7 @@
   const openAtlas = async () => {
     const reg = await navigator.serviceWorker.ready;
     if (reg.active) reg.active.postMessage({ type: 'reset' });
-    location.replace('app/' + (next || 'index.html'));
+    location.replace('app/' + (next || 'index.html') + (next.includes('#') ? '' : location.hash));
   };
 
   async function start() {

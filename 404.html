@@ -8,7 +8,7 @@
   (function () {
     var p = location.pathname, i = p.indexOf('/app/');
     var base = i >= 0 ? p.slice(0, i + 1) : p.replace(/[^/]*$/, '');
-    var next = i >= 0 ? p.slice(i + 5) + location.search : '';
+    var next = i >= 0 ? p.slice(i + 5) + location.search + location.hash : '';
     location.replace(base + (next ? '?next=' + encodeURIComponent(next) : ''));
   })();
 </script>

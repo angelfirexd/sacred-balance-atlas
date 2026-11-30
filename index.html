@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Research atlas</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(1200px 700px at 70% 20%, #0f1c2a 0%, #080f19 60%) fixed; color: #e8efe9;
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; display: grid; place-items: center; }
+  main { width: min(420px, 88vw); }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #b1e6bc; margin: 0 0 14px; }
+  h1 { font: 400 46px/1.02 "Instrument Serif", Georgia, "Times New Roman", serif; margin: 0 0 10px; }
+  p { color: #9fb0b8; margin: 0 0 28px; }
+  label { display: block; font-size: 13px; color: #c9d6d0; margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; background: #101a24; border: 1px solid #23323f; border-radius: 10px; color: #e8efe9;
+          font-size: 16px; padding: 12px 14px; }
+  input:focus { outline: 2px solid #b1e6bc; outline-offset: 1px; }
+  button { background: #b1e6bc; color: #08130c; border: 0; border-radius: 10px; font-weight: 600; font-size: 15px;
+           padding: 0 18px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: progress; }
+  #msg { min-height: 22px; margin-top: 12px; font-size: 14px; color: #efb382; }
+  .small { font-size: 12px; color: #6f8290; margin-top: 32px; }
+  .small a { color: #9fb0b8; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Private review prototype</div>
+  <h1>Research atlas</h1>
+  <p>Enter the password your team shared to open the atlas.</p>
+  <form id="f">
+    <label for="pw">Password</label>
+    <div class="row">
+      <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button id="go" type="submit">Open</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </form>
+  <p class="small">Everything in this atlas is encrypted until the password is entered. This browser remembers it for 30 days. <a href="?lock">Forget it on this browser</a>.</p>
+</main>
+<script>
+(() => {
+  const enc = new TextEncoder();
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const $ = id => document.getElementById(id);
+  const say = t => { $('msg').textContent = t; };
+  const params = new URLSearchParams(location.search);
+  let next = params.get('next') || '';
+  if (/[:\\]/.test(next) || next.startsWith('/') || next.includes('//') || next.includes('..')) next = '';
+
+  const db = () => new Promise((res, rej) => {
+    const r = indexedDB.open('atlas-auth', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('k');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const store = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => {
+    const tx = d.transaction('k', mode); const out = fn(tx.objectStore('k'));
+    tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); }); };
+  const getSaved = () => store('readonly', s => s.get('key'));
+  const save = v => store('readwrite', s => s.put(v, 'key'));
+  const forget = () => store('readwrite', s => s.delete('key'));
+
+  const meta = () => fetch('meta.json', { cache: 'no-cache' }).then(r => r.json());
+  const derive = async (pw, m) => {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pw.trim().toUpperCase().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(m.salt), iterations: m.iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  };
+  const check = async (key, m) => {
+    const buf = new Uint8Array(await (await fetch(m.manifest, { cache: 'no-cache' })).arrayBuffer());
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12), additionalData: enc.encode('manifest') }, key, buf.slice(12));
+  };
+  const openAtlas = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    if (reg.active) reg.active.postMessage({ type: 'reset' });
+    location.replace('app/' + (next || 'index.html'));
+  };
+
+  async function start() {
+    if (!('serviceWorker' in navigator) || !(window.crypto && crypto.subtle) || !window.indexedDB) {
+      say('This browser cannot open the atlas. Use a regular (not private) window of Chrome, Safari, Edge or Firefox.');
+      $('go').disabled = true; return;
+    }
+    await navigator.serviceWorker.register('sw.js', { scope: './' });
+    if (params.has('lock')) {
+      await forget();
+      const reg = await navigator.serviceWorker.ready;
+      if (reg.active) reg.active.postMessage({ type: 'lock' });
+      history.replaceState(null, '', location.pathname);
+      say('Forgotten on this browser.');
+      return;
+    }
+    const [saved, m] = await Promise.all([getSaved().catch(() => null), meta()]);
+    if (saved && saved.exp > Date.now() && saved.v === m.v) {
+      try { await check(saved.key, m); say('Opening the atlas'); return openAtlas(); } catch (e) { await forget(); }
+    }
+  }
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('go'); btn.disabled = true; say('Checking');
+    try {
+      const m = await meta();
+      const key = await derive($('pw').value, m);
+      try { await check(key, m); } catch (err) { say('That password does not open the atlas.'); btn.disabled = false; return; }
+      await save({ key, exp: Date.now() + 30 * 864e5, v: m.v });
+      say('Opening the atlas');
+      await openAtlas();
+    } catch (err) {
+      console.error(err); say('Something went wrong. Reload the page and try again.'); btn.disabled = false;
+    }
+  });
+
+  start().catch(err => { console.error(err); say('The atlas could not start. Reload the page.'); });
+})();
+</script>
+</body>
+</html>

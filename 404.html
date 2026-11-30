@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Research atlas</title>
+<script>
+  (function () {
+    var p = location.pathname, i = p.indexOf('/app/');
+    var base = i >= 0 ? p.slice(0, i + 1) : p.replace(/[^/]*$/, '');
+    var next = i >= 0 ? p.slice(i + 5) + location.search : '';
+    location.replace(base + (next ? '?next=' + encodeURIComponent(next) : ''));
+  })();
+</script>
+</head>
+<body style="background:#080f19"></body>
+</html>

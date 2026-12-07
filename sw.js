@@ -64,12 +64,14 @@ async function serve(request, url) {
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   const key = await currentKey();
   if (!key) return toLogin(request, rel + url.search);
+  // A returning visitor can navigate directly to app/ without passing the login page.
   if (request.mode === 'navigate') manifestP = null;
   let man;
   try { man = await manifest(key); } catch (err) { savedP = null; return toLogin(request, rel + url.search); }
   const entry = man.files[rel];
   if (!entry) return new Response('Not found in the atlas: ' + rel, { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-  const r = await fetch(SCOPE + 'files/' + entry[0] + '.bin' + (entry[3] ? '?h=' + entry[3] : ''), { cache: entry[3] ? 'default' : 'no-cache' });
+  const file = SCOPE + 'files/' + entry[0] + '.bin';
+  const r = entry[3] ? await fetch(file + '?r=' + entry[3]) : await fetch(file, { cache: 'no-cache' });
   if (!r.ok) return new Response('Could not load ' + rel, { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const buf = new Uint8Array(await r.arrayBuffer());
   const plain = await crypto.subtle.decrypt(

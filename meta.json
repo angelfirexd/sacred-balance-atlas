@@ -5,8 +5,8 @@
  "manifest": "manifest.bin",
  "kc": "41daac86ae5f43e6",
  "release": {
-  "version": "1.17",
-  "build": 25,
-  "digest": "d83de2ae7f1ced3fe5c89d207928906fcf8cc27a1d0b5c268882cff5300d45c8"
+  "version": "1.18",
+  "build": 26,
+  "digest": "c22a828b0ad49e06e868ba25802c81db403770f28c2e47142e3145bfbc7e5f08"
  }
 }

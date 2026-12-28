@@ -2,10 +2,11 @@
 
 [Open the team Atlas](https://sacred-balance-atlas.pages.dev/) · [Offline export](#v124) · [Online editing](#v123) · [Earlier milestones](#before-build-001)
 
-The Atlas connects a worldwide map of interactive works and fulldome venues with project galleries, research notes and a 3D theatre. This history covers **51 numbered builds across 14 versions**. Dates follow the Atlas changelog. A single public release can include several builds.
+The Atlas connects a worldwide map of interactive works and fulldome venues with project galleries, research notes and a 3D theatre. This history covers **52 numbered builds across 15 versions**. Dates follow the Atlas changelog. A single public release can include several builds.
 
 | Version | Builds | Main change |
 | --- | --- | --- |
+| [v1.25](#v125) | 052 | A public welcome and guided tour |
 | [v1.24](#v124) | 049–051 | Download the offline Atlas and browse release notes |
 | [v1.23](#v123) | 048 | Add and edit projects and venues online |
 | [v1.22](#v122) | 047 | Read the catalogue and search index from SQL |
@@ -20,6 +21,14 @@ The Atlas connects a worldwide map of interactive works and fulldome venues with
 | [v1.13](#v113) | 003–004 | Scan project covers and navigate by keyboard |
 | [v1.12](#v112) | 002 | Read larger cards in light or dark mode |
 | [v1.11](#v111) | 001 | Match online and offline editions by build number |
+
+## v1.25
+
+**A public welcome and guided tour.**
+
+### Build 052 · 27 Dec 2026
+
+Explore the public introduction to Sacred Balance Research Atlas. Take a quick tour of the globe, project comparisons and fulldome previews, then visit Domeport Vancouver or sign in for team research.
 
 ## v1.24
 

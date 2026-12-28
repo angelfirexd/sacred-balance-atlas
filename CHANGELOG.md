@@ -2,11 +2,11 @@
 
 [Open the team Atlas](https://sacred-balance-atlas.pages.dev/) · [Offline export](#v124) · [Online editing](#v123) · [Earlier milestones](#before-build-001)
 
-The Atlas connects a worldwide map of interactive works and fulldome venues with project galleries, research notes and a 3D theatre. This history covers **50 numbered builds across 14 versions**. Dates follow the Atlas changelog. A single public release can include several builds.
+The Atlas connects a worldwide map of interactive works and fulldome venues with project galleries, research notes and a 3D theatre. This history covers **51 numbered builds across 14 versions**. Dates follow the Atlas changelog. A single public release can include several builds.
 
 | Version | Builds | Main change |
 | --- | --- | --- |
-| [v1.24](#v124) | 049–050 | Download the offline Atlas and browse release notes |
+| [v1.24](#v124) | 049–051 | Download the offline Atlas and browse release notes |
 | [v1.23](#v123) | 048 | Add and edit projects and venues online |
 | [v1.22](#v122) | 047 | Read the catalogue and search index from SQL |
 | [v1.21](#v121) | 043–046 | Compare projects and preview media inside a 3D dome |
@@ -24,6 +24,10 @@ The Atlas connects a worldwide map of interactive works and fulldome venues with
 ## v1.24
 
 **Offline copies and release history.** Editors can save a current snapshot of the whole catalogue. Every reader can browse the history of the edition they have open.
+
+### Build 051 · 27 Dec 2026
+
+A dot by the footer version signals an update. Open the changelog to see what changed since your last visit or show only new builds. The globe pauses while you scroll through the notes. The footer links to Angel Hurtado’s portfolio and GitHub.
 
 ### Build 050 · 27 Dec 2026
 
